@@ -2759,7 +2759,7 @@ function WorkspaceGate({ onSubmit, onRequestAccess, onRecover, onEnterAfterRecov
             </>
           )}
 
-          <a className="gate-privacy" href="https://yangssaem.vercel.app/privacy/#paps" target="_blank" rel="noopener noreferrer">개인정보 안내 · 받는 정보와 지우는 법</a>
+          <a className="gate-privacy" href="https://yangssaem.com/privacy/#paps" target="_blank" rel="noopener noreferrer">개인정보 안내 · 받는 정보와 지우는 법</a>
         </div>
         {manualOpen && <GuideModal onClose={() => setManualOpen(false)} onStartPractice={() => { setManualOpen(false); onStartPractice(); }} />}
       </div>
