@@ -1630,9 +1630,19 @@ export default function PapsApp({ initialWorkspaceCode = null, forcePresentation
   }, [forcePresentation, loading, roleChecking, role]);
 
   /* ---------- 폴링 (실시간 동기화 + 권한 재확인) ---------- */
+  // Firebase 무료 한도(하루 읽기 5만 회)를 아끼려고:
+  // ① 화면이 가려져 있으면(다른 탭·앱, 화면 꺼짐) 읽지 않고, 다시 보이면 바로 한 번 읽어요.
+  // ② 기록·명단은 20초마다, 내 권한·접근 신청·학교 정보 확인은 1분마다(3번에 1번) 읽어요.
   useEffect(() => {
     if (!workspaceCode || (role !== "admin" && role !== "viewer")) return;
-    const interval = setInterval(async () => {
+    let tick = 0;
+    let running = false;
+    const sync = async () => {
+      if (running || (typeof document !== "undefined" && document.hidden)) return;
+      running = true;
+      try { await syncOnce(tick++ % 3 === 0); } finally { running = false; }
+    };
+    const syncOnce = async (checkAccess) => {
       const recs = await loadRecordsRemote(workspaceCode);
       if (recs !== null) {
         setRecords(prevLocal => mergeRecords(prevLocal, recs));
@@ -1659,6 +1669,7 @@ export default function PapsApp({ initialWorkspaceCode = null, forcePresentation
           });
         }
       }
+      if (!checkAccess) return;
       if (role === "admin") refreshAccessList();
       if (!isPractice) {
         // 내 구성원 문서를 다시 읽어, 개설자가 권한을 취소하지 않았는지·개설자 승계로 역할이
@@ -1678,8 +1689,11 @@ export default function PapsApp({ initialWorkspaceCode = null, forcePresentation
         const p = await probeSchool(workspaceCode).catch(() => null);
         if (p && p.state === "ready") setViewerOn(!!p.viewerOn);
       }
-    }, 10000);
-    return () => clearInterval(interval);
+    };
+    const interval = setInterval(sync, 20000);
+    const onVisible = () => { if (!document.hidden) { tick = 0; sync(); } };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { clearInterval(interval); document.removeEventListener("visibilitychange", onVisible); };
   }, [view, workspaceCode, role, refreshAccessList]);
 
   /* ---------- 대기 화면 폴링 ---------- */
