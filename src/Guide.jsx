@@ -464,6 +464,9 @@ function canOpenTab(tab, role, isFounder) {
   return true;
 }
 
+// 저작 시점 기록: 첫 커밋(2026-09-09 18:27 KST)·첫 Vercel 운영 배포(같은 날 18:28 KST). 홈페이지 앱 목록(app-catalog.js ORIGIN)과 같은 값이에요.
+const ORIGIN = { made: "2026-09-09", posted: "2026-09-09" };
+
 export function GuideContent({ inApp = false, role, isFounder, isPractice, onGo, onStartPractice }) {
   const [section, setSection] = useState("steps");
   const [stepIdx, setStepIdx] = useState(0);
@@ -587,6 +590,9 @@ export function GuideContent({ inApp = false, role, isFounder, isPractice, onGo,
           })}
         </div>
       )}
+      <p className="gd-origin">
+        © 2026 양쌤 · <span>최초 제작 <time dateTime={ORIGIN.made}>{ORIGIN.made.replace(/-/g, ".")}</time></span> · <span>최초 게시 <time dateTime={ORIGIN.posted}>{ORIGIN.posted.replace(/-/g, ".")}</time></span>
+      </p>
       <style>{GUIDE_CSS}</style>
     </div>
   );
@@ -737,6 +743,9 @@ const GUIDE_CSS = `
 .gd-wide { max-width: none; }
 .gd-sync { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-weight: 700; color: var(--good, #2F7A3E); border: 1px solid currentColor; font-size: 11.5px; }
 .gd-sync i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.gd-origin { margin: 18px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 11.5px; line-height: 1.6; color: var(--text-dim); word-break: keep-all; }
+.gd-origin span { white-space: nowrap; }
+.gd-origin time { font-variant-numeric: tabular-nums; }
 .gd-link { text-decoration: underline; color: var(--text-dim); font-size: 11.5px; }
 .gd-devices { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; align-items: end; }
 .gd-device { display: grid; gap: 4px; padding: 10px; border: 1.5px solid var(--line-2); border-radius: 8px; background: var(--panel); min-width: 0; }
