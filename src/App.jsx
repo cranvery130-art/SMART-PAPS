@@ -662,35 +662,6 @@ async function moveServerHealthToThisDevice(code, students) {
   }
 }
 
-// 방문자 집계: 학교 코드와 무관하게, 이 프로그램을 여는 모든 사람의 방문(=화면이 켜진 횟수)을
-// 전역 저장소 하나에 모아 센다. "고유 방문자"를 정확히 구분할 방법은 없어서(로그인 시스템이
-// 없으므로), 화면이 열릴 때마다 1회로 집계하는 단순한 방식이다.
-function todayKey() {
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
-async function recordVisit() {
-  try {
-    const totalKey = "paps:stats:total";
-    const dailyKey = "paps:stats:daily:" + todayKey();
-    let total = 0, daily = 0;
-    try { const r = await storage.get(totalKey, true); if (r) total = JSON.parse(r.value); } catch (e) { /* 없으면 0부터 */ }
-    try { const r = await storage.get(dailyKey, true); if (r) daily = JSON.parse(r.value); } catch (e) { /* 없으면 0부터 */ }
-    await storage.set(totalKey, JSON.stringify(total + 1), true);
-    await storage.set(dailyKey, JSON.stringify(daily + 1), true);
-  } catch (e) {
-    // 통계 저장 실패는 프로그램 사용 자체를 막을 정도로 중요하지 않으므로 조용히 무시한다.
-  }
-}
-async function loadVisitStats() {
-  const totalKey = "paps:stats:total";
-  const dailyKey = "paps:stats:daily:" + todayKey();
-  let total = 0, daily = 0;
-  try { const r = await storage.get(totalKey, true); if (r) total = JSON.parse(r.value); } catch (e) { /* 0 */ }
-  try { const r = await storage.get(dailyKey, true); if (r) daily = JSON.parse(r.value); } catch (e) { /* 0 */ }
-  return { total, daily };
-}
-
 // 변경 이력(감사 로그): 누가 어떤 학생의 어떤 기록을 언제 바꿨는지, 학생 추가/삭제나
 // 접근권한 결정 같은 관리 행위도 함께 최근 300건까지 남긴다. 성적 이의제기 등 나중에
 // "누가 언제 무엇을 했는지" 확인이 필요할 때를 위한 최소한의 기록이다.
@@ -980,12 +951,6 @@ export default function PapsApp({ initialWorkspaceCode = null, forcePresentation
 
   const prevTopRef = useRef({});
   const configVersionRef = useRef(0);
-
-  // 방문 집계: 이 화면이 열릴 때마다 한 번, 학교 코드와 무관하게 전역 통계에 더한다.
-  // (개발자용 통계 화면에서만 확인 가능 — 아래 WorkspaceGate의 숨겨진 접근점 참고)
-  useEffect(() => {
-    recordVisit();
-  }, []);
 
   // 빔프로젝터에 띄우는 순간부터 자동으로 잠긴다(별도 켜기/끄기 설정 없음). 나가려면 접근 신청
   // 비밀번호를 입력해야 한다. 비밀번호가 아예 설정되어 있지 않다면 잠글 방법이 없으니 그냥 나간다.

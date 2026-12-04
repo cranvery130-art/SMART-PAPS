@@ -221,12 +221,7 @@ service cloud.firestore {
 
     // kv 컬렉션: 방문 집계(paps:stats:*)와 예전 방식 문서
     match /kv/{docId} {
-      // 방문 집계: 로그인한 기기라면 숫자 하나를 읽고 쓸 수 있음
-      allow get: if signedIn() && docId.matches('paps:stats:.*') && docId.size() < 300;
-      allow create, update: if signedIn() && docId.matches('paps:stats:.*') && docId.size() < 300
-        && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
-        && request.resource.data.value is string
-        && request.resource.data.value.size() < 30;
+      // (예전 방문 집계 kv/paps:stats:*는 2026-12 없앴어요. 통계는 양쌤스튜디오 홈페이지에서 봐요.)
       // 예전 방식 문서: 그 코드의 개설자만 읽고 지울 수 있음(옮기기용). 없는 문서 확인은 누구나.
       allow get: if signedIn() && docId.matches('paps:(config|records|access|auditlog|backuplog):.+')
         && (resource == null

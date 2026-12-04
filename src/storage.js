@@ -10,7 +10,6 @@
 //                                                    App.jsx가 보내기 전에 빼서 이 기기에만 둔다 — healthLocal.js)
 //                          paps:auditlog:{코드}  → schools/{코드}/data/auditlog (변경 이력)
 //                          paps:backuplog:{코드} → schools/{코드}/data/backuplog(백업 이력)
-//                          paps:stats:*          → kv/{키}                      (방문 집계)
 //  - shared === false → "이 브라우저(기기)에만" 남아야 하는 데이터(워크스페이스 코드 기억,
 //                        비밀번호 시도 횟수, 화면 잠금 표시 등). 서버로 보내지 않고
 //                        localStorage에만 저장한다.
@@ -79,13 +78,6 @@ export function clearPracticeStore() {
   }
 }
 
-function sanitizeDocId(key) {
-  // Firestore 문서 ID는 "/"를 쓸 수 없고 1500바이트 이하여야 한다. 원래 저장 키들은
-  // "paps:xxx:yyy" 형태의 콜론 구분 문자열이라 대부분 그대로 써도 안전하지만, 혹시 모를
-  // 경우를 대비해 방어적으로 다듬는다.
-  return String(key).replace(/\//g, "_").slice(0, 400);
-}
-
 function safeLocalGet(key) {
   try {
     const v = window.localStorage.getItem(key);
@@ -129,7 +121,6 @@ function sharedRef(key) {
       return isValidCode(code) ? doc(db, SCHOOLS, code, "data", name) : null;
     }
   }
-  if (k.startsWith("paps:stats:")) return doc(db, KV_COLLECTION, sanitizeDocId(k));
   return null;
 }
 
